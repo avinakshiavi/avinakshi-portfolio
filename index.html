@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.K.D. Avinakshi | Global Customer Success Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syncopate', 'sans-serif'],
+                        tech: ['Rajdhani', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            black: '#050505',
+                            dark: '#0a0a0f',
+                            gray: '#1a1a2e',
+                            primary: '#00f0ff',
+                            secondary: '#ff00ff',
+                            accent: '#ffea00',
+                            success: '#00ff9d',
+                            danger: '#ff0055',
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 20s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glitch': 'glitch 1s linear infinite',
+                        'scan': 'scan 4s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glitch: {
+                            '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                            '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                            '62%': { transform: 'translate(0,0) skew(5deg)' },
+                        },
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            cursor: none;
+        }
+        
+        body {
+            background: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+            background: #00f0ff;
+            box-shadow: 0 0 10px #00f0ff, 0 0 20px #00f0ff;
+        }
+
+        .cursor-outline {
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(0, 240, 255, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .cursor-outline.hover {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 240, 255, 0.1);
+            border-color: #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.4);
+        }
+
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #00f0ff, #ff00ff);
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.6;
+            filter: blur(2px);
+        }
+
+        /* Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9990;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9980;
+            opacity: 0.3;
+        }
+
+        /* WebGL Canvas */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Glassmorphism with Cyberpunk twist */
+        .cyber-glass {
+            background: rgba(10, 10, 15, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.05),
+                        inset 0 0 20px rgba(0, 240, 255, 0.02);
+        }
+
+        .cyber-glass:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.1),
+                        inset 0 0 30px rgba(0, 240, 255, 0.05);
+        }
+
+        /* Gradient Text */
+        .gradient-text-cyber {
+            background: linear-gradient(135deg, #00f0ff 0%, #ff00ff 50%, #ffea00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.3));
+        }
+
+        /* Holographic Card Effect */
+        .holo-card {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0,240,255,0.05) 0%, rgba(255,0,255,0.05) 100%);
+            overflow: hidden;
+        }
+
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 240, 255, 0.1) 50%,
+                transparent 70%
+            );
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            opacity: 0;
+        }
+
+        .holo-card:hover::before {
+            animation: holoShine 0.8s ease-in-out;
+        }
+
+        @keyframes holoShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); opacity: 0; }
+        }
+
+        /* Neon Borders */
+        .neon-border {
+            position: relative;
+        }
+
+        .neon-border::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, #00f0ff, #ff00ff, #ffea00, #00f0ff);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            filter: blur(10px);
+        }
+
+        .neon-border:hover::after {
+            opacity: 0.5;
+            animation: rotate 3s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { filter: blur(10px) hue-rotate(0deg); }
+            to { filter: blur(10px) hue-rotate(360deg); }
+        }
+
+        /* Grid Background */
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Terminal Text Effect */
+        .terminal-text {
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .terminal-text::after {
+            content: '_';
+            animation: blink 1s infinite;
+            color: #00f0ff;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Magnetic Button */
+        .magnetic-btn {
+            transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* 3D Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+
+        .tilt-content {
+            transform: translateZ(20px);
+        }
+
+        /* Particle Container */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Scroll Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff, #ffea00);
+            z-index: 10000;
+            box-shadow: 0 0 10px #00f0ff;
+        }
+
+        /* Reveal Animation Classes */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+
+        .char {
+            display: inline-block;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        /* Glitch Effect on Hover */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #00f0ff;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #00f0ff, #ff00ff);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ff00ff, #00f0ff);
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: #050505;
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: #1a1a2e;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff);
+            width: 0%;
+            box-shadow: 0 0 10px #00f0ff;
+        }
+
+        /* Map Styles */
+        .world-map-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .map-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #00f0ff;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #00f0ff, 0 0 40px #00f0ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .map-node::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border: 2px solid #00f0ff;
+            border-radius: 50%;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .map-node:hover {
+            transform: scale(1.5);
+            background: #ff00ff;
+            box-shadow: 0 0 30px #ff00ff, 0 0 60px #ff00ff;
+        }
+
+        .map-connection {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            opacity: 0.3;
+            animation: dataFlow 3s linear infinite;
+        }
+
+        @keyframes dataFlow {
+            0% { opacity: 0; transform: translateX(-100%); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(100%); }
+        }
+
+        .client-tooltip {
+            position: absolute;
+            background: rgba(10, 10, 15, 0.95);
+            border: 1px solid #00f0ff;
+            padding: 15px;
+            border-radius: 8px;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            z-index: 100;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+            min-width: 200px;
+        }
+
+        .client-tooltip.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Counter Animation */
+        .odometer {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Skill Orbit */
+        .orbit-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .orbit-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #00f0ff 0%, transparent 70%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.5);
+        }
+
+        .orbit-item {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: center;
+            animation: orbit 20s linear infinite;
+        }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg) translateX(150px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(150px) rotate(-360deg); }
+        }
+
+        /* Audio Visualizer Bars */
+        .audio-viz {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 40px;
+        }
+
+        .audio-bar {
+            width: 4px;
+            background: linear-gradient(to top, #00f0ff, #ff00ff);
+            animation: audioBar 1s ease-in-out infinite;
+        }
+
+        .audio-bar:nth-child(1) { animation-delay: 0s; height: 20%; }
+        .audio-bar:nth-child(2) { animation-delay: 0.1s; height: 60%; }
+        .audio-bar:nth-child(3) { animation-delay: 0.2s; height: 40%; }
+        .audio-bar:nth-child(4) { animation-delay: 0.3s; height: 80%; }
+        .audio-bar:nth-child(5) { animation-delay: 0.4s; height: 30%; }
+
+        @keyframes audioBar {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+
+        /* Matrix Rain Effect */
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            color: #00ff00;
+            font-family: monospace;
+            font-size: 14px;
+            text-shadow: 0 0 5px #00ff00;
+            animation: matrixFall linear infinite;
+        }
+
+        @keyframes matrixFall {
+            to { transform: translateY(100vh); }
+        }
+
+        /* Hexagon Grid */
+        .hex-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .hex {
+            width: 100px;
+            height: 110px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(255,0,255,0.1));
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(0,240,255,0.2);
+        }
+
+        .hex:hover {
+            background: linear-gradient(135deg, rgba(0,240,255,0.3), rgba(255,0,255,0.3));
+            transform: scale(1.1);
+            border-color: #00f0ff;
+        }
+    </style>
+</head>
+<body class="bg-cyber-black text-white">
+
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="font-tech text-2xl tracking-widest text-cyber-primary animate-pulse">
+            INITIALIZING SYSTEM...
+        </div>
+        <div class="loader-bar">
+            <div class="loader-progress" id="loader-progress"></div>
+        </div>
+        <div class="mt-4 font-mono text-sm text-gray-500" id="loader-text">Loading assets...</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <!-- Effects Overlays -->
+    <div class="noise-overlay"></div>
+    <div class="scanlines"></div>
+    <canvas id="webgl-canvas"></canvas>
+    <div class="progress-bar" id="progress-bar"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 cyber-glass border-b border-cyber-primary/20 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-3 group magnetic-btn" id="logo">
+                    <div class="w-10 h-10 relative">
+                        <div class="absolute inset-0 bg-cyber-primary rotate-45 transform group-hover:rotate-90 transition-transform duration-500"></div>
+                        <div class="absolute inset-2 bg-cyber-black flex items-center justify-center">
+                            <span class="text-cyber-primary font-bold font-tech text-xl">A</span>
+                        </div>
+                    </div>
+                    <div class="font-display font-bold text-xl tracking-wider">
+                        <span class="text-white">AVINAKSHI</span>
+                        <span class="text-cyber-primary text-sm block -mt-1 font-tech tracking-[0.3em]">CYBERNETICS</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#about" class="nav-link font-tech text-sm tracking-widest hover:text-cyber-primary transition-colors magnetic-btn">[ABOUT]</a>
+                    <a href="#clients" class="nav-link font-tech text-sm tracking-widest hover:text-cyber-primary transition-colors magnetic-btn">[CLIENTS]</a>
+                    <a href="#experience" class="nav-link font-tech text-sm tracking-widest hover:text-cyber-primary transition-colors magnetic-btn">[TIMELINE]</a>
+                    <a href="#skills" class="nav-link font-tech text-sm tracking-widest hover:text-cyber-primary transition-colors magnetic-btn">[SKILLS]</a>
+                    <a href="#contact" class="px-6 py-2 border border-cyber-primary text-cyber-primary font-tech text-sm tracking-widest hover:bg-cyber-primary hover:text-cyber-black transition-all magnetic-btn neon-border">
+                        [CONNECT]
+                    </a>
+                </div>
+
+                <button class="md:hidden text-cyber-primary" id="mobile-menu-btn">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20" id="about">
+        <div class="absolute inset-0 cyber-grid opacity-30"></div>
+        
+        <!-- 3D Floating Elements -->
+        <div class="absolute top-1/4 left-10 w-32 h-32 border border-cyber-primary/30 rotate-45 animate-float opacity-50"></div>
+        <div class="absolute bottom-1/4 right-10 w-48 h-48 border border-cyber-secondary/30 rotate-12 animate-float opacity-30" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 right-1/4 w-24 h-24 bg-cyber-primary/10 rotate-45 animate-spin-slow"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="mb-6 inline-block">
+                <div class="audio-viz justify-center mb-4">
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                    <div class="audio-bar"></div>
+                </div>
+                <p class="font-tech text-cyber-primary tracking-[0.5em] text-sm animate-pulse">SYSTEM.ONLINE</p>
+            </div>
+
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-none">
+                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-cyber-primary via-white to-cyber-secondary glitch-hover" id="hero-title">
+                    GLOBAL REVENUE
+                </span>
+                <span class="block text-white mt-2" id="hero-subtitle">ARCHITECT</span>
+            </h1>
+
+            <div class="max-w-3xl mx-auto mb-12">
+                <p class="text-xl md:text-2xl text-gray-400 font-light leading-relaxed terminal-text" id="typewriter-text">
+                    Driving 6.5+ Crores across 10+ countries through strategic customer success and B2B excellence
+                </p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-6 mb-16">
+                <div class="cyber-glass px-8 py-4 rounded-none border-l-4 border-cyber-primary tilt-card magnetic-btn">
+                    <div class="tilt-content text-center">
+                        <div class="text-3xl font-bold text-cyber-primary odometer" data-value="6.5">0</div>
+                        <div class="text-xs font-tech tracking-widest text-gray-400 mt-1">CRORES GENERATED</div>
+                    </div>
+                </div>
+                <div class="cyber-glass px-8 py-4 rounded-none border-l-4 border-cyber-secondary tilt-card magnetic-btn">
+                    <div class="tilt-content text-center">
+                        <div class="text-3xl font-bold text-cyber-secondary odometer" data-value="30">0</div>
+                        <div class="text-xs font-tech tracking-widest text-gray-400 mt-1">GLOBAL CLIENTS</div>
+                    </div>
+                </div>
+                <div class="cyber-glass px-8 py-4 rounded-none border-l-4 border-cyber-accent tilt-card magnetic-btn">
+                    <div class="tilt-content text-center">
+                        <div class="text-3xl font-bold text-cyber-accent odometer" data-value="9">0</div>
+                        <div class="text-xs font-tech tracking-widest text-gray-400 mt-1">YEARS XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4">
+                <a href="#clients" class="group relative px-8 py-4 bg-cyber-primary text-cyber-black font-tech font-bold tracking-wider overflow-hidden magnetic-btn neon-border">
+                    <span class="relative z-10">EXPLORE_MATRIX</span>
+                    <div class="absolute inset-0 bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
+                </a>
+                <a href="#contact" class="px-8 py-4 border border-cyber-secondary text-cyber-secondary font-tech font-bold tracking-wider hover:bg-cyber-secondary/10 transition-all magnetic-btn">
+                    INITIATE_CONTACT
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <div class="w-6 h-10 border-2 border-cyber-primary rounded-full flex justify-center">
+                <div class="w-1 h-3 bg-cyber-primary rounded-full mt-2 animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive World Map Section -->
+    <section id="clients" class="py-32 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <p class="font-tech text-cyber-secondary tracking-[0.5em] text-sm mb-4">GLOBAL_NETWORK</p>
+                <h2 class="font-display text-4xl md:text-6xl font-bold mb-4">
+                    CLIENT <span class="gradient-text-cyber">MATRIX</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Strategic partnerships across 4 continents. Hover over nodes to decrypt client data.</p>
+            </div>
+
+            <div class="world-map-container cyber-glass rounded-2xl p-8" id="world-map">
+                <!-- SVG World Map Background -->
+                <svg viewBox="0 0 1000 500" class="w-full h-full opacity-30" id="map-svg">
+                    <defs>
+                        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0,240,255,0.1)" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid)" />
+                    
+                    <!-- Simplified World Map Paths -->
+                    <path d="M200,150 Q250,120 300,150 T400,180" stroke="#00f0ff" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                    <path d="M150,200 Q200,180 250,200 T350,220" stroke="#00f0ff" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                    <path d="M500,100 Q550,80 600,100 T700,120" stroke="#ff00ff" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                    <path d="M750,150 Q800,130 850,150 T950,180" stroke="#ff00ff" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                    <path d="M600,300 Q650,280 700,300 T800,320" stroke="#ffea00" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                    <path d="M750,350 Q800,330 850,350 T950,380" stroke="#ffea00" stroke-width="2" fill="none" opacity="0.5" class="map-line"/>
+                </svg>
+
+                <!-- Interactive Nodes -->
+                <!-- USA Nodes -->
+                <div class="map-node" style="left: 20%; top: 35%;" data-client="Sony Global" data-location="USA & Belgium" data-industry="Electronics & Entertainment" data-revenue="High-Value"></div>
+                <div class="map-node" style="left: 18%; top: 40%;" data-client="AMDT" data-location="USA" data-industry="Technology" data-revenue="Strategic"></div>
+                <div class="map-node" style="left: 22%; top: 38%;" data-client="ZeOmega" data-location="USA, Mexico, India" data-industry="Healthcare IT" data-revenue="Enterprise"></div>
+                <div class="map-node" style="left: 19%; top: 33%;" data-client="Optum" data-location="USA" data-industry="Healthcare" data-revenue="Major"></div>
+                <div class="map-node" style="left: 21%; top: 36%;" data-client="Dayforce" data-location="USA" data-industry="HR Tech" data-revenue="Significant"></div>
+
+                <!-- Middle East -->
+                <div class="map-node" style="left: 55%; top: 42%;" data-client="Alyamama" data-location="Riyadh, KSA" data-industry="Construction" data-revenue="Strategic"></div>
+                <div class="map-node" style="left: 57%; top: 45%;" data-client="WE Build" data-location="Riyadh, KSA" data-industry="Infrastructure" data-revenue="Major"></div>
+
+                <!-- UK -->
+                <div class="map-node" style="left: 45%; top: 25%;" data-client="Genomics UK" data-location="United Kingdom" data-industry="Life Sciences" data-revenue="Research"></div>
+
+                <!-- Africa -->
+                <div class="map-node" style="left: 52%; top: 65%;" data-client="Kamoa Copper" data-location="DRC" data-industry="Mining" data-revenue="Industrial"></div>
+
+                <!-- Mauritius -->
+                <div class="map-node" style="left: 60%; top: 70%;" data-client="Jumpglobal" data-location="Mauritius" data-industry="Financial Services" data-revenue="Fintech"></div>
+                <div class="map-node" style="left: 62%; top: 72%;" data-client="BDO Mauritius" data-location="Mauritius" data-industry="Audit & Advisory" data-revenue="Professional"></div>
+
+                <!-- India -->
+                <div class="map-node" style="left: 70%; top: 45%;" data-client="Maruti Suzuki" data-location="India" data-industry="Automotive" data-revenue="Major"></div>
+                <div class="map-node" style="left: 72%; top: 48%;" data-client="GAIL India" data-location="India" data-industry="Energy" data-revenue="Enterprise"></div>
+                <div class="map-node" style="left: 68%; top: 46%;" data-client="Johnson Controls" data-location="India" data-industry="Building Tech" data-revenue="Strategic"></div>
+
+                <!-- Bangladesh -->
+                <div class="map-node" style="left: 75%; top: 50%;" data-client="Aristopharma" data-location="Bangladesh" data-industry="Pharmaceutical" data-revenue="Healthcare"></div>
+
+                <!-- Connection Lines (Animated) -->
+                <div class="map-connection" style="left: 20%; top: 35%; width: 35%; transform: rotate(15deg);"></div>
+                <div class="map-connection" style="left: 55%; top: 42%; width: 15%; transform: rotate(-30deg); animation-delay: 1s;"></div>
+                <div class="map-connection" style="left: 70%; top: 45%; width: 10%; transform: rotate(45deg); animation-delay: 2s;"></div>
+
+                <!-- Tooltip -->
+                <div class="client-tooltip" id="client-tooltip">
+                    <h4 class="font-tech text-cyber-primary text-lg mb-2" id="tooltip-client">Client Name</h4>
+                    <div class="space-y-1 text-sm font-mono">
+                        <div class="flex justify-between"><span class="text-gray-500">LOC:</span> <span id="tooltip-location" class="text-white"></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">SEC:</span> <span id="tooltip-industry" class="text-cyber-secondary"></span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">VAL:</span> <span id="tooltip-revenue" class="text-cyber-accent"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="cyber-glass p-6 text-center group hover:border-cyber-primary transition-all cursor-pointer">
+                    <div class="text-3xl font-bold text-cyber-primary group-hover:scale-110 transition-transform">05</div>
+                    <div class="text-xs font-tech text-gray-500 mt-2">FORTUNE 500</div>
+                </div>
+                <div class="cyber-glass p-6 text-center group hover:border-cyber-secondary transition-all cursor-pointer">
+                    <div class="text-3xl font-bold text-cyber-secondary group-hover:scale-110 transition-transform">10+</div>
+                    <div class="text-xs font-tech text-gray-500 mt-2">COUNTRIES</div>
+                </div>
+                <div class="cyber-glass p-6 text-center group hover:border-cyber-accent transition-all cursor-pointer">
+                    <div class="text-3xl font-bold text-cyber-accent group-hover:scale-110 transition-transform">04</div>
+                    <div class="text-xs font-tech text-gray-500 mt-2">CONTINENTS</div>
+                </div>
+                <div class="cyber-glass p-6 text-center group hover:border-cyber-success transition-all cursor-pointer">
+                    <div class="text-3xl font-bold text-cyber-success group-hover:scale-110 transition-transform">100%</div>
+                    <div class="text-xs font-tech text-gray-500 mt-2">RETENTION</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline with 3D Cards -->
+    <section id="experience" class="py-32 relative">
+        <div class="matrix-bg" id="matrix-bg"></div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <p class="font-tech text-cyber-accent tracking-[0.5em] text-sm mb-4">CHRONOLOGY</p>
+                <h2 class="font-display text-4xl md:text-6xl font-bold">
+                    CAREER <span class="gradient-text-cyber">TRAJECTORY</span>
+                </h2>
+            </div>
+
+            <div class="relative">
+                <!-- Central Line -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-cyber-primary via-cyber-secondary to-cyber-accent opacity-30"></div>
+
+                <!-- Timeline Items -->
+                <div class="space-y-24">
+                    <!-- Koenig -->
+                    <div class="relative flex items-center justify-between group timeline-item">
+                        <div class="w-5/12 text-right pr-8">
+                            <div class="cyber-glass p-6 rounded-lg holo-card tilt-card transform group-hover:translate-x-2 transition-all duration-500">
+                                <div class="tilt-content">
+                                    <span class="text-cyber-primary font-tech text-sm tracking-widest">2023 - PRESENT</span>
+                                    <h3 class="text-2xl font-bold mt-2 mb-1">Senior Customer Success Manager</h3>
+                                    <p class="text-cyber-secondary font-tech mb-3">KOENIG SOLUTIONS</p>
+                                    <ul class="text-sm text-gray-400 space-y-2 font-mono">
+                                        <li class="flex items-center justify-end gap-2"><span>6.5+ Crores Revenue</span> <i class="fas fa-check text-cyber-success"></i></li>
+                                        <li class="flex items-center justify-end gap-2"><span>30+ Global Clients</span> <i class="fas fa-check text-cyber-success"></i></li>
+                                        <li class="flex items-center justify-end gap-2"><span>Hall of Fame ×7</span> <i class="fas fa-trophy text-cyber-accent"></i></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-cyber-primary rounded-full border-4 border-cyber-black shadow-[0_0_20px_#00f0ff] z-10"></div>
+                        <div class="w-5/12 pl-8">
+                            <div class="hex-grid opacity-50">
+                                <div class="hex text-xs">B2B</div>
+                                <div class="hex text-xs">IT</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simplilearn -->
+                    <div class="relative flex items-center justify-between flex-row-reverse group timeline-item">
+                        <div class="w-5/12 text-left pl-8">
+                            <div class="cyber-glass p-6 rounded-lg holo-card tilt-card transform group-hover:-translate-x-2 transition-all duration-500">
+                                <div class="tilt-content">
+                                    <span class="text-cyber-secondary font-tech text-sm tracking-widest">2021 - 2022</span>
+                                    <h3 class="text-2xl font-bold mt-2 mb-1">Sr. Inside Sales Specialist</h3>
+                                    <p class="text-cyber-primary font-tech mb-3">SIMPLILEARN</p>
+                                    <ul class="text-sm text-gray-400 space-y-2 font-mono">
+                                        <li class="flex items-center gap-2"><i class="fas fa-check text-cyber-success"></i> <span>Quota Exceeding Performance</span></li>
+                                        <li class="flex items-center gap-2"><i class="fas fa-trophy text-cyber-accent"></i> <span>Top Performer ×4</span></li>
+                                        <li class="flex items-center gap-2"><i class="fas fa-check text-cyber-success"></i> <span>High-Value Closures</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-cyber-secondary rounded-full border-4 border-cyber-black shadow-[0_0_20px_#ff00ff] z-10"></div>
+                        <div class="w-5/12 pr-8 text-right">
+                            <div class="hex-grid opacity-50 justify-end">
+                                <div class="hex text-xs">EDTECH</div>
+                                <div class="hex text-xs">SALES</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aakash -->
+                    <div class="relative flex items-center justify-between group timeline-item">
+                        <div class="w-5/12 text-right pr-8">
+                            <div class="cyber-glass p-6 rounded-lg holo-card tilt-card transform group-hover:translate-x-2 transition-all duration-500">
+                                <div class="tilt-content">
+                                    <span class="text-cyber-accent font-tech text-sm tracking-widest">2019 - 2020</span>
+                                    <h3 class="text-2xl font-bold mt-2 mb-1">Sr. Sales & Marketing Officer</h3>
+                                    <p class="text-cyber-secondary font-tech mb-3">AAKASH EDUCATIONAL</p>
+                                    <ul class="text-sm text-gray-400 space-y-2 font-mono">
+                                        <li class="flex items-center justify-end gap-2"><span>Campaign Management</span> <i class="fas fa-check text-cyber-success"></i></li>
+                                        <li class="flex items-center justify-end gap-2"><span>Key Account Relations</span> <i class="fas fa-check text-cyber-success"></i></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-cyber-accent rounded-full border-4 border-cyber-black shadow-[0_0_20px_#ffea00] z-10"></div>
+                        <div class="w-5/12 pl-8">
+                            <div class="hex-grid opacity-50">
+                                <div class="hex text-xs">MKTG</div>
+                                <div class="hex text-xs">EDU</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IndianMoney -->
+                    <div class="relative flex items-center justify-between flex-row-reverse group timeline-item">
+                        <div class="w-5/12 text-left pl-8">
+                            <div class="cyber-glass p-6 rounded-lg holo-card tilt-card transform group-hover:-translate-x-2 transition-all duration-500">
+                                <div class="tilt-content">
+                                    <span class="text-cyber-success font-tech text-sm tracking-widest">2016 - 2019</span>
+                                    <h3 class="text-2xl font-bold mt-2 mb-1">Relationship Manager & Team Lead</h3>
+                                    <p class="text-cyber-primary font-tech mb-3">INDIANMONEY.COM</p>
+                                    <ul class="text-sm text-gray-400 space-y-2 font-mono">
+                                        <li class="flex items-center gap-2"><i class="fas fa-arrow-up text-cyber-success"></i> <span>Promoted in 1 Year</span></li>
+                                        <li class="flex items-center gap-2"><i class="fas fa-award text-cyber-accent"></i> <span>Best RM ×6</span></li>
+                                        <li class="flex items-center gap-2"><i class="fas fa-users text-cyber-primary"></i> <span>Team Leadership</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-cyber-success rounded-full border-4 border-cyber-black shadow-[0_0_20px_#00ff9d] z-10"></div>
+                        <div class="w-5/12 pr-8 text-right">
+                            <div class="hex-grid opacity-50 justify-end">
+                                <div class="hex text-xs">FINTECH</div>
+                                <div class="hex text-xs">LEAD</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Orbit Section -->
+    <section id="skills" class="py-32 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <p class="font-tech text-cyber-primary tracking-[0.5em] text-sm mb-4">CAPABILITIES</p>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold mb-6">
+                        SKILL <span class="gradient-text-cyber">MATRIX</span>
+                    </h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        Advanced proficiency in customer success architectures, revenue optimization protocols, and cross-functional team leadership. Certified in high-value B2B solution deployment.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="group">
+                            <div class="flex justify-between mb-2 font-tech text-sm">
+                                <span class="text-cyber-primary">B2B & B2C SALES</span>
+                                <span class="text-cyber-secondary">95%</span>
+                            </div>
+                            <div class="h-2 bg-cyber-gray rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyber-primary to-cyber-secondary w-0 group-hover:w-[95%] transition-all duration-1000 ease-out skill-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-2 font-tech text-sm">
+                                <span class="text-cyber-primary">CUSTOMER SUCCESS</span>
+                                <span class="text-cyber-secondary">98%</span>
+                            </div>
+                            <div class="h-2 bg-cyber-gray rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyber-primary to-cyber-secondary w-0 group-hover:w-[98%] transition-all duration-1000 ease-out skill-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-2 font-tech text-sm">
+                                <span class="text-cyber-primary">REVENUE OPTIMIZATION</span>
+                                <span class="text-cyber-secondary">96%</span>
+                            </div>
+                            <div class="h-2 bg-cyber-gray rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyber-primary to-cyber-secondary w-0 group-hover:w-[96%] transition-all duration-1000 ease-out skill-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-2 font-tech text-sm">
+                                <span class="text-cyber-primary">STRATEGIC CONSULTING</span>
+                                <span class="text-cyber-secondary">92%</span>
+                            </div>
+                            <div class="h-2 bg-cyber-gray rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-cyber-primary to-cyber-secondary w-0 group-hover:w-[92%] transition-all duration-1000 ease-out skill-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 grid grid-cols-2 gap-4">
+                        <div class="cyber-glass p-4 text-center">
+                            <i class="fab fa-html5 text-3xl text-orange-500 mb-2"></i>
+                            <div class="text-xs font-tech">HTML5</div>
+                        </div>
+                        <div class="cyber-glass p-4 text-center">
+                            <i class="fas fa-robot text-3xl text-cyber-primary mb-2"></i>
+                            <div class="text-xs font-tech">AI AUTO</div>
+                        </div>
+                        <div class="cyber-glass p-4 text-center">
+                            <i class="fas fa-brain text-3xl text-cyber-secondary mb-2"></i>
+                            <div class="text-xs font-tech">CRM</div>
+                        </div>
+                        <div class="cyber-glass p-4 text-center">
+                            <i class="fas fa-chart-line text-3xl text-cyber-accent mb-2"></i>
+                            <div class="text-xs font-tech">ANALYTICS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative flex items-center justify-center">
+                    <div class="orbit-container">
+                        <div class="orbit-center font-tech text-sm">
+                            CORE
+                        </div>
+                        <div class="orbit-item" style="animation-delay: 0s;">
+                            <div class="cyber-glass px-4 py-2 rounded-full text-xs font-tech border border-cyber-primary">SALES</div>
+                        </div>
+                        <div class="orbit-item" style="animation-delay: -5s;">
+                            <div class="cyber-glass px-4 py-2 rounded-full text-xs font-tech border border-cyber-secondary">CSM</div>
+                        </div>
+                        <div class="orbit-item" style="animation-delay: -10s;">
+                            <div class="cyber-glass px-4 py-2 rounded-full text-xs font-tech border border-cyber-accent">LEAD</div>
+                        </div>
+                        <div class="orbit-item" style="animation-delay: -15s;">
+                            <div class="cyber-glass px-4 py-2 rounded-full text-xs font-tech border border-cyber-success">TECH</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Achievements Holographic Grid -->
+    <section class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <p class="font-tech text-cyber-success tracking-[0.5em] text-sm mb-4">ACCOLADES</p>
+                <h2 class="font-display text-4xl md:text-6xl font-bold">
+                    ACHIEVEMENT <span class="gradient-text-cyber">UNLOCKED</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-trophy text-4xl text-cyber-accent group-hover:animate-bounce"></i>
+                        <span class="font-tech text-cyber-primary text-3xl font-bold">6.5+</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Crores Generated</h3>
+                    <p class="text-sm text-gray-400 font-mono">Cumulative revenue at Koenig Solutions through strategic client acquisition and retention protocols.</p>
+                </div>
+
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-crown text-4xl text-cyber-secondary group-hover:animate-pulse"></i>
+                        <span class="font-tech text-cyber-secondary text-3xl font-bold">×7</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Hall of Fame</h3>
+                    <p class="text-sm text-gray-400 font-mono">Consecutive period recognition for consistent target achievement and excellence.</p>
+                </div>
+
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-medal text-4xl text-cyber-primary group-hover:animate-spin"></i>
+                        <span class="font-tech text-cyber-primary text-3xl font-bold">×4</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Top Performer</h3>
+                    <p class="text-sm text-gray-400 font-mono">Simplilearn Solutions recognition for outstanding sales performance and quota attainment.</p>
+                </div>
+
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-star text-4xl text-cyber-success group-hover:animate-pulse"></i>
+                        <span class="font-tech text-cyber-success text-3xl font-bold">×6</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Best Relationship Manager</h3>
+                    <p class="text-sm text-gray-400 font-mono">IndianMoney.com recognition for exceeding sales targets and maintaining high retention.</p>
+                </div>
+
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-rocket text-4xl text-cyber-accent group-hover:animate-bounce"></i>
+                        <span class="font-tech text-cyber-accent text-3xl font-bold">1YR</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Fast-Track Promotion</h3>
+                    <p class="text-sm text-gray-400 font-mono">Promoted to Team Leader within one year at IndianMoney.com for exceptional leadership.</p>
+                </div>
+
+                <div class="cyber-glass p-8 rounded-2xl holo-card group hover:scale-105 transition-all duration-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-globe text-4xl text-cyber-secondary group-hover:animate-spin-slow"></i>
+                        <span class="font-tech text-cyber-secondary text-3xl font-bold">30+</span>
+                    </div>
+                    <h3 class="font-tech text-xl font-bold mb-2">Global Clients</h3>
+                    <p class="text-sm text-gray-400 font-mono">Managing Fortune 500 and enterprise relationships across 4 continents.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section with Terminal Style -->
+    <section id="contact" class="py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-cyber-primary/5 to-cyber-secondary/5"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="cyber-glass rounded-3xl p-8 md:p-12 border border-cyber-primary/30">
+                <div class="flex items-center gap-2 mb-6 text-cyber-primary font-mono text-sm">
+                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span class="ml-2">contact_protocol.exe</span>
+                </div>
+
+                <h2 class="font-display text-4xl font-bold mb-4">INITIATE <span class="gradient-text-cyber">CONNECTION</span></h2>
+                
+                <div class="font-mono text-cyber-primary mb-8">
+                    <span class="text-cyber-secondary">root@avinakshi:~$</span> ./open_communication_channel.sh<br>
+                    <span class="text-gray-500">></span> Loading contact protocols...<br>
+                    <span class="text-gray-500">></span> Encryption: ENABLED<br>
+                    <span class="text-gray-500">></span> Status: <span class="text-cyber-success">READY</span>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <a href="tel:+917064555156" class="group cyber-glass p-6 rounded-xl hover:border-cyber-primary transition-all magnetic-btn">
+                        <i class="fas fa-phone-alt text-2xl text-cyber-primary mb-3 group-hover:scale-110 transition-transform block"></i>
+                        <div class="font-tech text-sm text-gray-400">DIRECT_LINE</div>
+                        <div class="font-mono text-cyber-primary">+91 7064555156</div>
+                    </a>
+                    
+                    <a href="mailto:avinakshiavi11@gmail.com" class="group cyber-glass p-6 rounded-xl hover:border-cyber-secondary transition-all magnetic-btn">
+                        <i class="fas fa-envelope text-2xl text-cyber-secondary mb-3 group-hover:scale-110 transition-transform block"></i>
+                        <div class="font-tech text-sm text-gray-400">SECURE_MAIL</div>
+                        <div class="font-mono text-cyber-secondary text-sm break-all">avinakshiavi11@gmail.com</div>
+                    </a>
+                    
+                    <a href="https://linkedin.com/in/avinakshi-avi" target="_blank" class="group cyber-glass p-6 rounded-xl hover:border-cyber-accent transition-all magnetic-btn">
+                        <i class="fab fa-linkedin text-2xl text-cyber-accent mb-3 group-hover:scale-110 transition-transform block"></i>
+                        <div class="font-tech text-sm text-gray-400">PROFESSIONAL_NET</div>
+                        <div class="font-mono text-cyber-accent">LinkedIn/avi</div>
+                    </a>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 text-sm font-mono text-gray-500 border-t border-white/10 pt-6">
+                    <i class="fas fa-map-marker-alt text-cyber-danger"></i>
+                    <span>Tirupati, Andhra Pradesh, India</span>
+                    <span class="text-cyber-primary">|</span>
+                    <span class="text-cyber-success">● ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-8 text-center relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-center gap-6 mb-4">
+                <a href="#" class="text-gray-500 hover:text-cyber-primary transition-colors"><i class="fab fa-github text-xl"></i></a>
+                <a href="#" class="text-gray-500 hover:text-cyber-secondary transition-colors"><i class="fab fa-twitter text-xl"></i></a>
+                <a href="#" class="text-gray-500 hover:text-cyber-accent transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+            </div>
+            <p class="font-mono text-xs text-gray-600">
+                <span class="text-cyber-primary">SYSTEM:</span> J.K.D. AVINAKSHI PORTFOLIO v2.0.24<br>
+                <span class="text-cyber-secondary">BUILD:</span> CYBERNETIC_ENHANCED | <span class="text-cyber-accent">STATUS:</span> OPERATIONAL
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Register GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Loading Screen
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            const progress = document.getElementById('loader-progress');
+            const loaderText = document.getElementById('loader-text');
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    loaderText.textContent = 'SYSTEM READY';
+                    setTimeout(() => {
+                        gsap.to(loader, {
+                            opacity: 0,
+                            duration: 0.5,
+                            onComplete: () => {
+                                loader.style.display = 'none';
+                                initAnimations();
+                            }
+                        });
+                    }, 500);
+                } else {
+                    width += Math.random() * 15;
+                    if (width > 100) width = 100;
+                    progress.style.width = width + '%';
+                    
+                    const texts = ['Loading assets...', 'Initializing WebGL...', 'Decrypting data...', 'Establishing connection...'];
+                    loaderText.textContent = texts[Math.floor(Math.random() * texts.length)];
+                }
+            }, 200);
+        });
+
+        // Custom Cursor
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const trails = [];
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+
+            // Create trail
+            if (trails.length < 5) {
+                const trail = document.createElement('div');
+                trail.className = 'cursor-trail';
+                trail.style.left = `${posX}px`;
+                trail.style.top = `${posY}px`;
+                document.body.appendChild(trail);
+                trails.push(trail);
+
+                setTimeout(() => {
+                    trail.remove();
+                    trails.shift();
+                }, 500);
+            }
+        });
+
+        // Hover effect for cursor
+        document.querySelectorAll('a, button, .magnetic-btn').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+        });
+
+        // Magnetic Buttons
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // 3D Tilt Cards
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+
+        // WebGL Background
+        function initWebGL() {
+            const canvas = document.getElementById('webgl-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1500;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 50;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0x00f0ff,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Add connecting lines
+            const linesGeometry = new THREE.BufferGeometry();
+            const linesCount = 500;
+            const linesPosArray = new Float32Array(linesCount * 3);
+
+            for(let i = 0; i < linesCount * 3; i++) {
+                linesPosArray[i] = (Math.random() - 0.5) * 30;
+            }
+
+            linesGeometry.setAttribute('position', new THREE.BufferAttribute(linesPosArray, 3));
+
+            const linesMaterial = new THREE.PointsMaterial({
+                size: 0.05,
+                color: 0xff00ff,
+                transparent: true,
+                opacity: 0.4
+            });
+
+            const linesMesh = new THREE.Points(linesGeometry, linesMaterial);
+            scene.add(linesMesh);
+
+            camera.position.z = 5;
+
+            // Mouse interaction
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.0005;
+                
+                linesMesh.rotation.y -= 0.002;
+                linesMesh.rotation.x -= 0.001;
+
+                // Mouse follow
+                particlesMesh.rotation.x += mouseY * 0.0005;
+                particlesMesh.rotation.y += mouseX * 0.0005;
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Initialize animations after load
+        function initAnimations() {
+            initWebGL();
+
+            // Hero text animation
+            gsap.from("#hero-title", {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                ease: "power4.out",
+                delay: 0.2
+            });
+
+            gsap.from("#hero-subtitle", {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: "power4.out",
+                delay: 0.4
+            });
+
+            // Odometer animation
+            document.querySelectorAll('.odometer').forEach(el => {
+                const target = parseFloat(el.getAttribute('data-value'));
+                const isDecimal = target % 1 !== 0;
+                
+                gsap.to(el, {
+                    innerHTML: target,
+                    duration: 2,
+                    ease: "power2.out",
+                    snap: { innerHTML: isDecimal ? 0.1 : 1 },
+                    onUpdate: function() {
+                        el.innerHTML = isDecimal ? 
+                            parseFloat(this.targets()[0].innerHTML).toFixed(1) + '+' : 
+                            Math.floor(this.targets()[0].innerHTML) + '+';
+                    }
+                });
+            });
+
+            // Scroll progress bar
+            gsap.to("#progress-bar", {
+                width: "100%",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.3
+                }
+            });
+
+            // Timeline items
+            gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+                gsap.from(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: "top 80%",
+                        toggleActions: "play none none reverse"
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    delay: i * 0.1
+                });
+            });
+
+            // Skill bars animation
+            document.querySelectorAll('.skill-bar').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                
+                gsap.to(bar, {
+                    width: width,
+                    duration: 1.5,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: bar,
+                        start: "top 90%"
+                    }
+                });
+            });
+
+            // Parallax effects
+            gsap.to(".cyber-grid", {
+                yPercent: 50,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: true
+                }
+            });
+        }
+
+        // Map Interactions
+        document.querySelectorAll('.map-node').forEach(node => {
+            const tooltip = document.getElementById('client-tooltip');
+            
+            node.addEventListener('mouseenter', (e) => {
+                const client = node.getAttribute('data-client');
+                const location = node.getAttribute('data-location');
+                const industry = node.getAttribute('data-industry');
+                const revenue = node.getAttribute('data-revenue');
+                
+                document.getElementById('tooltip-client').textContent = client;
+                document.getElementById('tooltip-location').textContent = location;
+                document.getElementById('tooltip-industry').textContent = industry;
+                document.getElementById('tooltip-revenue').textContent = revenue;
+                
+                tooltip.classList.add('active');
+            });
+
+            node.addEventListener('mousemove', (e) => {
+                const rect = document.getElementById('world-map').getBoundingClientRect();
+                tooltip.style.left = (e.clientX - rect.left + 20) + 'px';
+                tooltip.style.top = (e.clientY - rect.top - 100) + 'px';
+            });
+
+            node.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('active');
+            });
+        });
+
+        // Matrix Rain Effect
+        function createMatrixRain() {
+            const container = document.getElementById('matrix-bg');
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            
+            for (let i = 0; i < 20; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = Math.random() * 100 + '%';
+                column.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                column.style.animationDelay = Math.random() * 2 + 's';
+                
+                let text = '';
+                for (let j = 0; j < 20; j++) {
+                    text += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+                }
+                column.innerHTML = text;
+                container.appendChild(column);
+            }
+        }
+
+        createMatrixRain();
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 100) {
+                navbar.classList.add('shadow-lg');
+                navbar.style.background = 'rgba(5, 5, 5, 0.95)';
+            } else {
+                navbar.classList.remove('shadow-lg');
+                navbar.style.background = 'rgba(10, 10, 15, 0.7)';
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // Text scramble effect on hover for glitch elements
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span class="text-cyber-primary">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            
+            randomChar() {
+                return this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+        }
+
+        // Apply scramble effect to title
+        const title = document.getElementById('hero-title');
+        const fx = new TextScramble(title);
+        
+        let counter = 0;
+        const phrases = [
+            'GLOBAL REVENUE',
+            'CLIENT SUCCESS',
+            'SALES ARCHITECT',
+            'GROWTH ENGINE'
+        ];
+
+        setInterval(() => {
+            fx.setText(phrases[counter]).then(() => {
+                setTimeout(() => {
+                    counter = (counter + 1) % phrases.length;
+                }, 2000);
+            });
+        }, 4000);
+    </script>
+</body>
+</html>
